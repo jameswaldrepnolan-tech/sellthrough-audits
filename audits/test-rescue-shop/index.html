@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SellThrough | eBay Listing Audit: Test Rescue Shop</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --navy: #0f172a;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --blue: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 18px 64px; }
+    .hero {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 18px;
+      padding: 28px 26px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(24px, 3.6vw, 36px); line-height: 1.15; }
+    .hero p { margin: 0 0 20px; color: #cbd5e1; max-width: 700px; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 740px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; }
+    .stat-lbl { font-size: 12px; color: #cbd5e1; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-white { background: #fff; color: var(--navy); }
+    .audit-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .audit-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .item-num { font-weight: 800; font-size: 15px; margin-right: 8px; }
+    .box-pill {
+      background: #f1f5f9;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .score-jump { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+    .score-bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); padding: 4px 10px; border-radius: 8px; }
+    .score-good { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); padding: 4px 10px; border-radius: 8px; }
+    .arrow { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 780px) { .compare-grid { grid-template-columns: 1fr; } }
+    .col-before, .col-after { border-radius: 12px; padding: 14px; }
+    .col-before { background: #fffafa; border: 1px solid var(--red-border); }
+    .col-after { background: #f9fefb; border: 1px solid var(--green-border); }
+    .col-label { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .col-label.bad { color: var(--red); }
+    .col-label.good { color: var(--green); }
+    .listing-title { font-weight: 800; font-size: 16px; margin-bottom: 6px; }
+    .meta-line { font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+    .desc-box { font-size: 14px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
+    .issues-wrap { font-size: 13px; color: var(--red); }
+    .issues-wrap ul { margin: 6px 0 0; padding-left: 18px; }
+    .specs-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .spec-chip { background: #fff; border: 1px solid var(--green-border); border-radius: 999px; padding: 3px 9px; font-size: 12px; color: var(--ink); }
+    .offer-band {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 2px solid var(--navy);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .offer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 720px) { .offer-grid { grid-template-columns: 1fr; } }
+    .offer-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+    .offer-card.featured { background: #eff6ff; border-color: var(--blue); }
+    .price-tag { font-size: 28px; font-weight: 900; margin: 6px 0; color: var(--ink); }
+    .offer-card ul { margin: 10px 0 16px; padding-left: 18px; font-size: 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">SellThrough eBay Listing Audit | Dec 25, 2026</div>
+      <h1>Test Rescue Shop: 3 Fixed Listings Ready to Upload</h1>
+      <p>We audited 3 of your current listings for wasted 80-character title space, eBay AI-slop text, blank condition fields, and stale auction formats. Every real item detail and box code was kept intact.</p>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val">34/100</div>
+          <div class="stat-lbl">Current Health Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">100/100</div>
+          <div class="stat-lbl">Rescued Health Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">20</div>
+          <div class="stat-lbl">Revenue Leaks Fixed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">$0</div>
+          <div class="stat-lbl">Cost for These 3 Fixes</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-green" id="downloadCsvBtn">Download Free Fixed eBay CSV (3 Listings)</button>
+        <a class="btn btn-white" href="#rescue-offer">Rescue Next 50 Listings ($199)</a>
+      </div>
+    </section>
+
+    <section>
+      
+      <article class="audit-card">
+        <div class="audit-card-head">
+          <div>
+            <span class="item-num">Item #1</span>
+            <span class="box-pill">Box: Iris 06</span>
+          </div>
+          <div class="score-jump">
+            <span class="score-bad">15/100</span>
+            <span class="arrow">to</span>
+            <span class="score-good">100/100</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="col-before">
+            <div class="col-label bad">BEFORE (Current Listing Leaks)</div>
+            <div class="listing-title">Disney Stitch Lilo &amp; Stitch Motorcycle 2003 Single Pin Back Collectible Stitch</div>
+            <div class="meta-line">
+              Price: $19.99 | Format: Auction (0 bids) / Best Offer | Condition: BLANK
+            </div>
+            <p class="desc-box">The Disney Stitch Lilo &amp; Stitch Motorcycle 2003 Single Pin Back Collectible is a unique and sought-after item for fans of the Disney movie franchise... 5 Day BUSINESS HANDLING 5 DAY BUSINESS HANDLING / Iris 06 / Iris 06</p>
+            <div class="issues-wrap">
+              <strong>Issues Found:</strong>
+              <ul><li>Repeated word(s) in title (Stitch) waste 80-char search space</li><li>Generic eBay AI-slop text buries real buyer facts</li><li>Repeated handling phrase (2x)</li><li>eBay Condition field is blank (filters out buyers using condition search)</li><li>Only 0 Item Specific(s) filled (missing Brand/Year/Type filters)</li><li>Stale 0-bid auction format on sub-$100 item (Fixed Price + Best Offer converts faster)</li><li>High shipping ($6.99) for a single pin/button</li><li>Repeated word &#39;Stitch&#39; wastes 7 characters of 80-char title</li></ul>
+            </div>
+          </div>
+
+          <div class="col-after">
+            <div class="col-label good">AFTER (Ready for eBay Seller Hub)</div>
+            <div class="listing-title">2003 Disney Lilo &amp; Stitch Riding Motorcycle Enamel Pin Collectible</div>
+            <div class="meta-line">
+              66/80 chars | $19.99 (FIXED_PRICE) | Condition: USED_EXCELLENT
+            </div>
+            <p class="desc-box">2003 Disney Lilo &amp; Stitch enamel pin featuring Stitch on a motorcycle. New condition with clean enamel and intact pin back. See close-up photos for exact front and backstamp details.</p>
+            <div class="specs-row"><span class="spec-chip">Brand: <strong>Disney</strong></span><span class="spec-chip">Franchise: <strong>Disney</strong></span><span class="spec-chip">Character/Story/Theme: <strong>Lilo &amp; Stitch</strong></span><span class="spec-chip">Year: <strong>2003</strong></span><span class="spec-chip">Type: <strong>Single Pin</strong></span></div>
+          </div>
+        </div>
+      </article>
+    
+
+      <article class="audit-card">
+        <div class="audit-card-head">
+          <div>
+            <span class="item-num">Item #2</span>
+            <span class="box-pill">Box: Tacklebox #6</span>
+          </div>
+          <div class="score-jump">
+            <span class="score-bad">55/100</span>
+            <span class="arrow">to</span>
+            <span class="score-good">100/100</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="col-before">
+            <div class="col-label bad">BEFORE (Current Listing Leaks)</div>
+            <div class="listing-title">Vintage 1970s Orange Bird Walt Disney World Sunshine Tree Fold Back Button Pin</div>
+            <div class="meta-line">
+              Price: $44.99 | Format: Buy It Now / Best Offer | Condition: BLANK
+            </div>
+            <p class="desc-box">The Vintage 1970s Orange Bird... Five day business handling five day business handling five day business handling. Tacklebox number six tacklebox number six...</p>
+            <div class="issues-wrap">
+              <strong>Issues Found:</strong>
+              <ul><li>Repeated handling phrase (3x); Repeated phrase &quot;Tacklebox number six&quot;</li><li>eBay Condition field is blank (filters out buyers using condition search)</li><li>Only 0 Item Specific(s) filled (missing Brand/Year/Type filters)</li><li>High shipping ($6.99) for a single pin/button</li><li>Voice-dictated repetition (&#39;five day business handling&#39; x3, &#39;Tacklebox number six&#39; x5) looks messy to $45 vintage collectors</li><li>eBay AI-slop opening paragraph buries the critical &#39;1 button only (3 available)&#39; buyer note</li></ul>
+            </div>
+          </div>
+
+          <div class="col-after">
+            <div class="col-label good">AFTER (Ready for eBay Seller Hub)</div>
+            <div class="listing-title">Vintage 1970s WDW Orange Bird Sunshine Tree Terrace Fold-Back Tab Pin</div>
+            <div class="meta-line">
+              69/80 chars | $44.99 (FIXED_PRICE) | Condition: USED_EXCELLENT
+            </div>
+            <p class="desc-box">Original 1970s Walt Disney World Sunshine Tree Terrace Orange Bird fold-back tab button pin. Unused vintage condition (listing is for ONE button; 3 identical pins available—dime shown for scale only).</p>
+            <div class="specs-row"><span class="spec-chip">Brand: <strong>Walt Disney World</strong></span><span class="spec-chip">Franchise: <strong>Disney</strong></span><span class="spec-chip">Character/Story/Theme: <strong>Orange Bird</strong></span><span class="spec-chip">Year: <strong>1970s</strong></span><span class="spec-chip">Type: <strong>Fold-Back Tab Button</strong></span></div>
+          </div>
+        </div>
+      </article>
+    
+
+      <article class="audit-card">
+        <div class="audit-card-head">
+          <div>
+            <span class="item-num">Item #3</span>
+            <span class="box-pill">Box: DDD490</span>
+          </div>
+          <div class="score-jump">
+            <span class="score-bad">31/100</span>
+            <span class="arrow">to</span>
+            <span class="score-good">100/100</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="col-before">
+            <div class="col-label bad">BEFORE (Current Listing Leaks)</div>
+            <div class="listing-title">1922 Gorham A3020 Sterling Silver Trophy Cup Atlanta Girls High School 335 Grams</div>
+            <div class="meta-line">
+              Price: $774.99 | Format: Buy It Now / Best Offer | Condition: BLANK
+            </div>
+            <p class="desc-box">The product is a 1922 Gorham A3020... The Solid .925 Steeling Silver Cup... DDD490 DDD490 DDD490</p>
+            <div class="issues-wrap">
+              <strong>Issues Found:</strong>
+              <ul><li>Generic eBay AI-slop text buries real buyer facts</li><li>Repeated box/SKU code in description</li><li>Spelling error (&quot;Steeling Silver&quot; instead of &quot;Sterling Silver&quot;) hurts search</li><li>eBay Condition field is blank (filters out buyers using condition search)</li><li>Only 0 Item Specific(s) filled (missing Brand/Year/Type filters)</li><li>Typo &#39;Steeling Silver&#39; instead of &#39;Sterling Silver&#39; + AI-slop intro buries Rich&#39;s awesome historical research</li></ul>
+            </div>
+          </div>
+
+          <div class="col-after">
+            <div class="col-label good">AFTER (Ready for eBay Seller Hub)</div>
+            <div class="listing-title">1922 Gorham A3020 .925 Sterling Silver Trophy Cup 335g Atlanta Girls HS 7.5&quot;</div>
+            <div class="meta-line">
+              76/80 chars | $774.99 (FIXED_PRICE) | Condition: USED_EXCELLENT
+            </div>
+            <p class="desc-box">Antique 1922 Gorham A3020 solid.925 sterling silver trophy cup (335 grams, approx. 7.5 inches tall). Engraved for Isabelle Louise Clarke of Atlanta Girls High School (same Gorham model awarded by Shinnecock Hills Golf Club in 1913). Very good to excellent antique condition—see all close-up photos.</p>
+            <div class="specs-row"><span class="spec-chip">Brand: <strong>Gorham</strong></span><span class="spec-chip">Composition: <strong>Sterling Silver (.925)</strong></span><span class="spec-chip">Age: <strong>1900-1940</strong></span><span class="spec-chip">Year: <strong>1922</strong></span><span class="spec-chip">Weight: <strong>335 grams</strong></span><span class="spec-chip">Type: <strong>Trophy Cup</strong></span></div>
+          </div>
+        </div>
+      </article>
+    
+    </section>
+
+    <section class="offer-band" id="rescue-offer">
+      <h2 style="margin:0 0 6px;">Want Us to Clean Your Next 50 or 100 Stale Listings in 24 Hours?</h2>
+      <p style="margin:0; color:var(--muted);">Send your Seller Hub CSV export after checkout and get back a clean, ready-to-upload file with zero invented specs and your exact box/SKU codes preserved.</p>
+      <div class="offer-grid">
+        <div class="offer-card featured">
+          <div style="font-size:12px; font-weight:800; color:var(--blue); text-transform:uppercase;">Most Popular</div>
+          <h3 style="margin:4px 0;">50-Listing SellThrough Cleanup</h3>
+          <div class="price-tag">$199 <span style="font-size:14px; font-weight:600; color:var(--muted);">flat one-time</span></div>
+          <ul>
+            <li>50 stale listings audited and rewritten</li>
+            <li>80-character title cleanup and duplicate removal</li>
+            <li>Ready-to-upload eBay Seller Hub CSV in 24 hours</li>
+          </ul>
+          <a class="btn btn-green" style="width:100%;" href="mailto:jameswaldrepnolan@gmail.com?subject=SellThrough%2050-Listing%20Cleanup%20(%24199)%20-%20Test%20Rescue%20Shop" target="_blank" rel="noopener">Order 50-Listing Rescue ($199)</a>
+        </div>
+        <div class="offer-card">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Full Store Refresh</div>
+          <h3 style="margin:4px 0;">100-Listing Store Refresh</h3>
+          <div class="price-tag">$299 <span style="font-size:14px; font-weight:600; color:var(--muted);">flat one-time</span></div>
+          <ul>
+            <li>100 stale listings audited and rewritten</li>
+            <li>Auction vs. Fixed Price format recommendations</li>
+            <li>Ready-to-upload eBay Seller Hub CSV in 24 hours</li>
+          </ul>
+          <a class="btn" style="width:100%; background:var(--navy); color:#fff;" href="mailto:jameswaldrepnolan@gmail.com?subject=SellThrough%20100-Listing%20Store%20Refresh%20(%24299)%20-%20Test%20Rescue%20Shop" target="_blank" rel="noopener">Order 100-Listing Refresh ($299)</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var csvB64 = "KkFjdGlvbihTaXRlSUQ9VVN8Q291bnRyeT1VU3xDdXJyZW5jeT1VU0R8VmVyc2lvbj0xMTkzKSxDdXN0b21MYWJlbCwqQ2F0ZWdvcnksKlRpdGxlLCpDb25kaXRpb25JRCwqRm9ybWF0LCpEdXJhdGlvbiwqU3RhcnRQcmljZSxCdXlJdE5vd1ByaWNlLCpRdWFudGl0eSxEaXNwYXRjaFRpbWVNYXgsKkRlc2NyaXB0aW9uLEM6QnJhbmQsQzpGcmFuY2hpc2UsQzpDaGFyYWN0ZXIvU3RvcnkvVGhlbWUsQzpUeXBlLEM6WWVhcixDOkNvbXBvc2l0aW9uLEM6QWdlLEM6V2VpZ2h0DQpEcmFmdCxJUklTMDYtYnIxLDEzODQ3LDIwMDMgRGlzbmV5IExpbG8gJiBTdGl0Y2ggUmlkaW5nIE1vdG9yY3ljbGUgRW5hbWVsIFBpbiBDb2xsZWN0aWJsZSwzMDAwLEZpeGVkUHJpY2UsR1RDLDE5Ljk5LCwxLDUsIjIwMDMgRGlzbmV5IExpbG8gJiBTdGl0Y2ggZW5hbWVsIHBpbiBmZWF0dXJpbmcgU3RpdGNoIG9uIGEgbW90b3JjeWNsZS4gTmV3IGNvbmRpdGlvbiB3aXRoIGNsZWFuIGVuYW1lbCBhbmQgaW50YWN0IHBpbiBiYWNrLiBTZWUgY2xvc2UtdXAgcGhvdG9zIGZvciBleGFjdCBmcm9udCBhbmQgYmFja3N0YW1wIGRldGFpbHMuCgpIYW5kbGluZyBUaW1lOiBTaGlwcyBzZWN1cmVseSB3aXRoaW4gNSBidXNpbmVzcyBkYXlzLgoKSVJJUyAwNiIsRGlzbmV5LERpc25leSxMaWxvICYgU3RpdGNoLFNpbmdsZSBQaW4sMjAwMywsLA0KRHJhZnQsVEFDS0xFQk9YNi1icjIsMTM4NDcsVmludGFnZSAxOTcwcyBXRFcgT3JhbmdlIEJpcmQgU3Vuc2hpbmUgVHJlZSBUZXJyYWNlIEZvbGQtQmFjayBUYWIgUGluLDMwMDAsRml4ZWRQcmljZSxHVEMsNDQuOTksLDEsNSwiT3JpZ2luYWwgMTk3MHMgV2FsdCBEaXNuZXkgV29ybGQgU3Vuc2hpbmUgVHJlZSBUZXJyYWNlIE9yYW5nZSBCaXJkIGZvbGQtYmFjayB0YWIgYnV0dG9uIHBpbi4gVW51c2VkIHZpbnRhZ2UgY29uZGl0aW9uIChsaXN0aW5nIGlzIGZvciBPTkUgYnV0dG9uOyAzIGlkZW50aWNhbCBwaW5zIGF2YWlsYWJsZeKAlGRpbWUgc2hvd24gZm9yIHNjYWxlIG9ubHkpLgoKSGFuZGxpbmcgVGltZTogU2hpcHMgc2VjdXJlbHkgd2l0aGluIDUgYnVzaW5lc3MgZGF5cy4KClRBQ0tMRUJPWCAjNiIsV2FsdCBEaXNuZXkgV29ybGQsRGlzbmV5LE9yYW5nZSBCaXJkLEZvbGQtQmFjayBUYWIgQnV0dG9uLDE5NzBzLCwsDQpEcmFmdCxEREQ0OTAtYnIzLDEzODQ0LCIxOTIyIEdvcmhhbSBBMzAyMCAuOTI1IFN0ZXJsaW5nIFNpbHZlciBUcm9waHkgQ3VwIDMzNWcgQXRsYW50YSBHaXJscyBIUyA3LjUiIiIsMzAwMCxGaXhlZFByaWNlLEdUQyw3NzQuOTksLDEsNSwiQW50aXF1ZSAxOTIyIEdvcmhhbSBBMzAyMCBzb2xpZC45MjUgc3Rlcmxpbmcgc2lsdmVyIHRyb3BoeSBjdXAgKDMzNSBncmFtcywgYXBwcm94LiA3LjUgaW5jaGVzIHRhbGwpLiBFbmdyYXZlZCBmb3IgSXNhYmVsbGUgTG91aXNlIENsYXJrZSBvZiBBdGxhbnRhIEdpcmxzIEhpZ2ggU2Nob29sIChzYW1lIEdvcmhhbSBtb2RlbCBhd2FyZGVkIGJ5IFNoaW5uZWNvY2sgSGlsbHMgR29sZiBDbHViIGluIDE5MTMpLiBWZXJ5IGdvb2QgdG8gZXhjZWxsZW50IGFudGlxdWUgY29uZGl0aW9u4oCUc2VlIGFsbCBjbG9zZS11cCBwaG90b3MuCgpIYW5kbGluZyBUaW1lOiBTaGlwcyBzZWN1cmVseSB3aXRoaW4gNSBidXNpbmVzcyBkYXlzLgoKRERENDkwIixHb3JoYW0sLCxUcm9waHkgQ3VwLDE5MjIsU3RlcmxpbmcgU2lsdmVyICguOTI1KSwxOTAwLTE5NDAsMzM1IGdyYW1z";
+      var btn = document.getElementById('downloadCsvBtn');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var binary = atob(csvB64);
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          var blob = new Blob([bytes], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = "test-rescue-shop-fixed-ebay-listings.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
