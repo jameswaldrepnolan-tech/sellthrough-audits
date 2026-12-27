@@ -3,20 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SellThrough | eBay Listing Cleanup</title>
+  <title>SellThrough | eBay Listing Cleanup &amp; Monthly Catalog Care</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 48px 20px; text-align: center; }
-    .box { max-width: 620px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 32px; }
-    h1 { margin: 0 0 12px; font-size: 32px; }
-    p { color: #cbd5e1; line-height: 1.6; }
-    a.btn { display: inline-block; margin-top: 16px; background: #16a34a; color: #fff; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 10px; }
+    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --ink:#f8fafc; --muted:#cbd5e1; --green:#16a34a; --green-h:#15803d; --amber:#f59e0b; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); margin: 0; padding: 48px 20px 72px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .hero { text-align: center; max-width: 720px; margin: 0 auto 44px; }
+    .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #86efac; background: rgba(22,163,74,0.14); border: 1px solid rgba(134,239,172,0.28); padding: 6px 12px; border-radius: 999px; margin-bottom: 16px; }
+    h1 { margin: 0 0 14px; font-size: clamp(32px, 5vw, 46px); letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); font-size: 17px; line-height: 1.6; margin: 0 0 22px; }
+    .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 40px; }
+    .step { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; }
+    .step.featured { border-color: #22c55e; box-shadow: 0 10px 30px rgba(0,0,0,0.28); }
+    .tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 8px; }
+    .step.featured .tag { color: #86efac; }
+    .step h2 { margin: 0 0 8px; font-size: 21px; }
+    .price { font-size: 28px; font-weight: 800; margin: 4px 0 12px; }
+    .price span { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .step p { color: var(--muted); font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; }
+    .step ul { margin: 0 0 20px; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.65; flex: 1; }
+    a.btn { display: inline-block; text-align: center; background: var(--green); color: #fff; text-decoration: none; font-weight: 700; padding: 12px 18px; border-radius: 10px; transition: background 0.15s; }
+    a.btn:hover { background: var(--green-h); }
+    a.btn.secondary { background: #334155; }
+    a.btn.secondary:hover { background: #475569; }
+    .note { text-align: center; color: #94a3b8; font-size: 13.5px; max-width: 680px; margin: 0 auto; line-height: 1.6; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>SellThrough</h1>
-    <p>Done-for-you eBay listing cleanup for antique shops, collectibles dealers, and estate resellers. Clean 80-character titles, zero AI fluff, and ready-to-upload Seller Hub CSVs in 24 hours.</p>
-    <a class="btn" href="mailto:jameswaldrepnolan@gmail.com?subject=SellThrough%20eBay%20Listing%20Audit">Request a Free 3-Listing Audit</a>
+  <div class="wrap">
+    <div class="hero">
+      <div class="eyebrow">SellThrough &middot; Built for Antique, Coin &amp; Estate Sellers</div>
+      <h1>Turn stale eBay listings into clean, searchable Seller Hub CSVs.</h1>
+      <p>Clean 80-character titles, accurate item specifics, zero AI fluff, and ready-to-upload eBay Seller Hub files delivered in 24 hours.</p>
+    </div>
+
+    <div class="ladder">
+      <div class="step">
+        <div class="tag">Step 1 &middot; Zero Risk</div>
+        <h2>Free 3-Listing Audit</h2>
+        <div class="price">$0 <span>proof first</span></div>
+        <p>Send your store name or 3 slow listings. We rewrite them live and send a private audit page plus a downloadable Seller Hub CSV.</p>
+        <ul>
+          <li>Exact before and after title rewrites</li>
+          <li>Item-specifics gap check</li>
+          <li>Working CSV you can upload immediately</li>
+        </ul>
+        <a class="btn secondary" href="mailto:jameswaldrepnolan@gmail.com?subject=SellThrough%20Free%203-Listing%20Audit">Request Free 3-Listing Audit</a>
+      </div>
+
+      <div class="step featured">
+        <div class="tag">Step 2 &middot; Fast Cleanup</div>
+        <h2>One-Time Store Rescue</h2>
+        <div class="price">$199 <span>50 listings</span> / $299 <span>100</span></div>
+        <p>Clear out dead inventory fast. Every listing gets a search-ready title, cleaned description, and upload-ready CSV in 24 hours.</p>
+        <ul>
+          <li>50 or 100 stale listings audited and rewritten</li>
+          <li>80-character title rules and duplicate cleanup</li>
+          <li>Auction vs. Fixed Price format recommendations</li>
+        </ul>
+        <a class="btn" href="mailto:jameswaldrepnolan@gmail.com?subject=SellThrough%20Store%20Rescue%20Order">Start a Store Rescue</a>
+      </div>
+
+      <div class="step">
+        <div class="tag">Step 3 &middot; Ongoing Growth</div>
+        <h2>Monthly Catalog Care</h2>
+        <div class="price">$299<span>/mo</span></div>
+        <p>For active coin, estate, and antique shops adding fresh inventory every week without time to fight eBay Seller Hub.</p>
+        <ul>
+          <li>Up to 100 new or refreshed listings every month</li>
+          <li>Weekly stale-stock title and price-band tune-ups</li>
+          <li>Direct Seller Hub CSV drops with zero long-term lock-in</li>
+        </ul>
+        <a class="btn secondary" href="mailto:jameswaldrepnolan@gmail.com?subject=SellThrough%20Monthly%20Catalog%20Care%20($299/mo)">Ask About Monthly Care</a>
+      </div>
+    </div>
+
+    <p class="note">Every file follows eBay Seller Hub Draft/Revise formatting. You keep 100% control of your account and never share your eBay password.</p>
   </div>
 </body>
 </html>
