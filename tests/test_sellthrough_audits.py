@@ -42,8 +42,8 @@ class TestSellThroughAudits(unittest.TestCase):
                 live_count += 1
             if "https://buy.stripe.com/test_live_ready" in txt:
                 test_count += 1
-        self.assertEqual(live_count, 34)
-        self.assertEqual(test_count, 5)
+        self.assertEqual(live_count, 39)
+        self.assertEqual(test_count, 0)
 
     def test_06_no_duplicate_retainer_markers(self):
         for p in glob.glob(os.path.join(REPO, "audits", "*", "index.html")):
