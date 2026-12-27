@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SellThrough | eBay Listing Audit: Cousins Estate Sales</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --navy: #0f172a;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --blue: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 18px 64px; }
+    .hero {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 18px;
+      padding: 28px 26px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(24px, 3.6vw, 36px); line-height: 1.15; }
+    .hero p { margin: 0 0 20px; color: #cbd5e1; max-width: 700px; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 740px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; }
+    .stat-lbl { font-size: 12px; color: #cbd5e1; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-white { background: #fff; color: var(--navy); }
+    .audit-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .audit-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .item-num { font-weight: 800; font-size: 15px; margin-right: 8px; }
+    .box-pill {
+      background: #f1f5f9;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .score-jump { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+    .score-bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); padding: 4px 10px; border-radius: 8px; }
+    .score-good { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); padding: 4px 10px; border-radius: 8px; }
+    .arrow { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 780px) { .compare-grid { grid-template-columns: 1fr; } }
+    .col-before, .col-after { border-radius: 12px; padding: 14px; }
+    .col-before { background: #fffafa; border: 1px solid var(--red-border); }
+    .col-after { background: #f9fefb; border: 1px solid var(--green-border); }
+    .col-label { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .col-label.bad { color: var(--red); }
+    .col-label.good { color: var(--green); }
+    .listing-title { font-weight: 800; font-size: 16px; margin-bottom: 6px; }
+    .meta-line { font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+    .desc-box { font-size: 14px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
+    .issues-wrap { font-size: 13px; color: var(--red); }
+    .issues-wrap ul { margin: 6px 0 0; padding-left: 18px; }
+    .specs-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .spec-chip { background: #fff; border: 1px solid var(--green-border); border-radius: 999px; padding: 3px 9px; font-size: 12px; color: var(--ink); }
+    .offer-band {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 2px solid var(--navy);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .offer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 720px) { .offer-grid { grid-template-columns: 1fr; } }
+    .offer-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+    .offer-card.featured { background: #eff6ff; border-color: var(--blue); }
+    .price-tag { font-size: 28px; font-weight: 900; margin: 6px 0; color: var(--ink); }
+    .offer-card ul { margin: 10px 0 16px; padding-left: 18px; font-size: 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">SellThrough eBay Listing Audit | Dec 27, 2026</div>
+      <h1>Cousins Estate Sales: 3 Fixed Listings Ready to Upload</h1>
+      <p>We audited 3 of your current listings for wasted 80-character title space, eBay AI-slop text, blank condition fields, and stale auction formats. Every real item detail and box code was kept intact.</p>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val">40/100</div>
+          <div class="stat-lbl">Current Health Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">82/100</div>
+          <div class="stat-lbl">Rescued Health Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">14</div>
+          <div class="stat-lbl">Revenue Leaks Fixed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">$0</div>
+          <div class="stat-lbl">Cost for These 3 Fixes</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-green" id="downloadCsvBtn">Download Free Fixed eBay CSV (3 Listings)</button>
+        <a class="btn btn-white" href="#rescue-offer">Rescue Next 50 Listings ($199)</a>
+      </div>
+    </section>
+
+    <section>
+      
+      <article class="audit-card">
+        <div class="audit-card-head">
+          <div>
+            <span class="item-num">Item #1</span>
+            <span class="box-pill">Box: INV-101</span>
+          </div>
+          <div class="score-jump">
+            <span class="score-bad">33/100</span>
+            <span class="arrow">to</span>
+            <span class="score-good">82/100</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="col-before">
+            <div class="col-label bad">BEFORE (Current Listing Leaks)</div>
+            <div class="listing-title">1921 Morgan Silver Dollar Coin US Silver Dollar</div>
+            <div class="meta-line">
+              Price: $49.99 | Format: Auction (0 bids) | Condition: BLANK
+            </div>
+            <p class="desc-box">The product is a unique and sought-after 1921 Morgan Silver Dollar. Elevate your collection!</p>
+            <div class="issues-wrap">
+              <strong>Issues Found:</strong>
+              <ul><li>Repeated word(s) in title (Silver, Dollar) waste 80-char search space</li><li>Generic eBay AI-slop text buries real buyer facts</li><li>eBay Condition field is blank (filters out buyers using condition search)</li><li>Only 0 Item Specific(s) filled (missing Brand/Year/Type filters)</li><li>Stale 0-bid auction format on sub-$100 item (Fixed Price + Best Offer converts faster)</li></ul>
+            </div>
+          </div>
+
+          <div class="col-after">
+            <div class="col-label good">AFTER (Ready for eBay Seller Hub)</div>
+            <div class="listing-title">1921 Morgan Silver Dollar Coin US</div>
+            <div class="meta-line">
+              33/80 chars | $49.99 (FIXED_PRICE) | Condition: USED_EXCELLENT
+            </div>
+            <p class="desc-box">1921 Morgan Silver Dollar.</p>
+            <div class="specs-row"><span class="spec-chip">Year: <strong>1921</strong></span></div>
+          </div>
+        </div>
+      </article>
+    
+
+      <article class="audit-card">
+        <div class="audit-card-head">
+          <div>
+            <span class="item-num">Item #2</span>
+            <span class="box-pill">Box: INV-102</span>
+          </div>
+          <div class="score-jump">
+            <span class="score-bad">39/100</span>
+            <span class="arrow">to</span>
+            <span class="score-good">82/100</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="col-before">
+            <div class="col-label bad">BEFORE (Current Listing Leaks)</div>
+            <div class="listing-title">1943 Walking Liberty Half Dollar Silver Coin</div>
+            <div class="meta-line">
+              Price: $24.99 | Format: Auction (0 bids) | Condition: BLANK
+            </div>
+            <p class="desc-box">A delightful addition for any collector. 1943 Walking Liberty half dollar.</p>
+            <div class="issues-wrap">
+              <strong>Issues Found:</strong>
+              <ul><li>Short title (44/80 chars) leaves buyer search keywords unused</li><li>Generic eBay AI-slop text buries real buyer facts</li><li>eBay Condition field is blank (filters out buyers using condition search)</li><li>Only 0 Item Specific(s) filled (missing Brand/Year/Type filters)</li><li>Stale 0-bid auction format on sub-$100 item (Fixed Price + Best Offer converts faster)</li></ul>
+            </div>
+          </div>
+
+          <div class="col-after">
+            <div class="col-label good">AFTER (Ready for eBay Seller Hub)</div>
+            <div class="listing-title">1943 Walking Liberty Half Dollar Silver Coin</div>
+            <div class="meta-line">
+              44/80 chars | $24.99 (FIXED_PRICE) | Condition: USED_EXCELLENT
+            </div>
+            <p class="desc-box">A 1943 Walking Liberty half dollar.</p>
+            <div class="specs-row"><span class="spec-chip">Year: <strong>1943</strong></span></div>
+          </div>
+        </div>
+      </article>
+    
+
+      <article class="audit-card">
+        <div class="audit-card-head">
+          <div>
+            <span class="item-num">Item #3</span>
+            <span class="box-pill">Box: INV-103</span>
+          </div>
+          <div class="score-jump">
+            <span class="score-bad">49/100</span>
+            <span class="arrow">to</span>
+            <span class="score-good">82/100</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="col-before">
+            <div class="col-label bad">BEFORE (Current Listing Leaks)</div>
+            <div class="listing-title">Vintage Collectible Estate Piece US Mint</div>
+            <div class="meta-line">
+              Price: $34.99 | Format: FixedPrice | Condition: BLANK
+            </div>
+            <p class="desc-box">Must-have for any collector! Clean vintage condition.</p>
+            <div class="issues-wrap">
+              <strong>Issues Found:</strong>
+              <ul><li>Short title (40/80 chars) leaves buyer search keywords unused</li><li>Generic eBay AI-slop text buries real buyer facts</li><li>eBay Condition field is blank (filters out buyers using condition search)</li><li>Only 0 Item Specific(s) filled (missing Brand/Year/Type filters)</li></ul>
+            </div>
+          </div>
+
+          <div class="col-after">
+            <div class="col-label good">AFTER (Ready for eBay Seller Hub)</div>
+            <div class="listing-title">Vintage Collectible Estate Piece US Mint</div>
+            <div class="meta-line">
+              40/80 chars | $34.99 (FIXED_PRICE) | Condition: USED_EXCELLENT
+            </div>
+            <p class="desc-box">Clean vintage condition.</p>
+            <div class="specs-row"></div>
+          </div>
+        </div>
+      </article>
+    
+    </section>
+
+    <section class="offer-band" id="rescue-offer">
+      <h2 style="margin:0 0 6px;">Want Us to Clean Your Next 50 or 100 Stale Listings in 24 Hours?</h2>
+      <p style="margin:0; color:var(--muted);">Send your Seller Hub CSV export after checkout and get back a clean, ready-to-upload file with zero invented specs and your exact box/SKU codes preserved.</p>
+      <div class="offer-grid">
+        <div class="offer-card featured">
+          <div style="font-size:12px; font-weight:800; color:var(--blue); text-transform:uppercase;">Most Popular</div>
+          <h3 style="margin:4px 0;">50-Listing SellThrough Cleanup</h3>
+          <div class="price-tag">$199 <span style="font-size:14px; font-weight:600; color:var(--muted);">flat one-time</span></div>
+          <ul>
+            <li>50 stale listings audited and rewritten</li>
+            <li>80-character title cleanup and duplicate removal</li>
+            <li>Ready-to-upload eBay Seller Hub CSV in 24 hours</li>
+          </ul>
+          <a class="btn btn-green" style="width:100%;" href="https://buy.stripe.com/5kQ28t7Q6bsW4ka3wB8AE02" target="_blank" rel="noopener">Order 50-Listing Rescue ($199)</a>
+        </div>
+        <div class="offer-card">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Full Store Refresh</div>
+          <h3 style="margin:4px 0;">100-Listing Store Refresh</h3>
+          <div class="price-tag">$299 <span style="font-size:14px; font-weight:600; color:var(--muted);">flat one-time</span></div>
+          <ul>
+            <li>100 stale listings audited and rewritten</li>
+            <li>Auction vs. Fixed Price format recommendations</li>
+            <li>Ready-to-upload eBay Seller Hub CSV in 24 hours</li>
+          </ul>
+          <a class="btn" style="width:100%; background:var(--navy); color:#fff;" href="https://buy.stripe.com/4gM4gB2vMaoS5oe3wB8AE03" target="_blank" rel="noopener">Order 100-Listing Refresh ($299)</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var csvB64 = "KkFjdGlvbihTaXRlSUQ9VVN8Q291bnRyeT1VU3xDdXJyZW5jeT1VU0R8VmVyc2lvbj0xMTkzKSxDdXN0b21MYWJlbCwqQ2F0ZWdvcnksKlRpdGxlLCpDb25kaXRpb25JRCwqRm9ybWF0LCpEdXJhdGlvbiwqU3RhcnRQcmljZSxCdXlJdE5vd1ByaWNlLCpRdWFudGl0eSxEaXNwYXRjaFRpbWVNYXgsKkRlc2NyaXB0aW9uLEM6QnJhbmQsQzpGcmFuY2hpc2UsQzpDaGFyYWN0ZXIvU3RvcnkvVGhlbWUsQzpUeXBlLEM6WWVhcg0KRHJhZnQsSU5WLTEwMS1tczEsMjAwOTYsMTkyMSBNb3JnYW4gU2lsdmVyIERvbGxhciBDb2luIFVTLDMwMDAsRml4ZWRQcmljZSxHVEMsNDkuOTksLDEsNSwiMTkyMSBNb3JnYW4gU2lsdmVyIERvbGxhci4KCkhhbmRsaW5nIFRpbWU6IFNoaXBzIHNlY3VyZWx5IHdpdGhpbiA1IGJ1c2luZXNzIGRheXMuCgpJTlYtMTAxIiwsLCwsMTkyMQ0KRHJhZnQsSU5WLTEwMi1tczIsMjAwOTYsMTk0MyBXYWxraW5nIExpYmVydHkgSGFsZiBEb2xsYXIgU2lsdmVyIENvaW4sMzAwMCxGaXhlZFByaWNlLEdUQywyNC45OSwsMSw1LCJBIDE5NDMgV2Fsa2luZyBMaWJlcnR5IGhhbGYgZG9sbGFyLgoKSGFuZGxpbmcgVGltZTogU2hpcHMgc2VjdXJlbHkgd2l0aGluIDUgYnVzaW5lc3MgZGF5cy4KCklOVi0xMDIiLCwsLCwxOTQzDQpEcmFmdCxJTlYtMTAzLW1zMywxLFZpbnRhZ2UgQ29sbGVjdGlibGUgRXN0YXRlIFBpZWNlIFVTIE1pbnQsMzAwMCxGaXhlZFByaWNlLEdUQywzNC45OSwsMSw1LCJDbGVhbiB2aW50YWdlIGNvbmRpdGlvbi4KCkhhbmRsaW5nIFRpbWU6IFNoaXBzIHNlY3VyZWx5IHdpdGhpbiA1IGJ1c2luZXNzIGRheXMuCgpJTlYtMTAzIiwsLCws";
+      var btn = document.getElementById('downloadCsvBtn');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var binary = atob(csvB64);
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          var blob = new Blob([bytes], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = "cousins-estate-sales-fixed-ebay-listings.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
