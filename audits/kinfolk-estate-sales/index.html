@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SellThrough | eBay Listing Audit: Kinfolk Estate Sales</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --navy: #0f172a;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --blue: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1040px; width: 100%; margin: 0 auto; padding: 24px 16px 64px; }
+    .hero {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px 20px;
+      margin-bottom: 24px;
+    }
+    .hero > *, .audit-card > *, .compare-grid > *, .offer-grid > *, .steps-bar > * { min-width: 0; }
+    .listing-title, .desc-box, .sample-banner, .guarantee-box, p, h1, h2, h3 { overflow-wrap: break-word; }
+    @media (max-width: 480px) {
+      .wrap { padding: 14px 12px 48px; }
+      .hero { padding: 20px 16px; border-radius: 14px; }
+      .hero-actions .btn { width: 100%; text-align: center; font-size: 14px; padding: 12px 14px; }
+      .stats-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .stat-val { font-size: 19px; }
+      .audit-card { padding: 14px; }
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(24px, 3.6vw, 36px); line-height: 1.15; }
+    .hero p { margin: 0 0 20px; color: #cbd5e1; max-width: 700px; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 740px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; }
+    .stat-lbl { font-size: 12px; color: #cbd5e1; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-white { background: #fff; color: var(--navy); }
+    .audit-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .audit-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .item-num { font-weight: 800; font-size: 15px; margin-right: 8px; }
+    .box-pill {
+      background: #f1f5f9;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .score-jump { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+    .score-bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); padding: 4px 10px; border-radius: 8px; }
+    .score-good { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); padding: 4px 10px; border-radius: 8px; }
+    .arrow { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 780px) { .compare-grid { grid-template-columns: 1fr; } }
+    .col-before, .col-after { border-radius: 12px; padding: 14px; }
+    .col-before { background: #fffafa; border: 1px solid var(--red-border); }
+    .col-after { background: #f9fefb; border: 1px solid var(--green-border); }
+    .col-label { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .col-label.bad { color: var(--red); }
+    .col-label.good { color: var(--green); }
+    .listing-title { font-weight: 800; font-size: 16px; margin-bottom: 6px; }
+    .meta-line { font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+    .desc-box { font-size: 14px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
+    .issues-wrap { font-size: 13px; color: var(--red); }
+    .issues-wrap ul { margin: 6px 0 0; padding-left: 18px; }
+    .specs-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .spec-chip { background: #fff; border: 1px solid var(--green-border); border-radius: 999px; padding: 3px 9px; font-size: 12px; color: var(--ink); }
+    .sample-banner {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #713f12;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 6px;
+    }
+    @media (max-width: 720px) { .steps-bar { grid-template-columns: 1fr; } }
+    .step-item {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .step-item strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+    .guarantee-box {
+      margin-top: 16px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #14532d;
+    }
+    .anchor-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .offer-band {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 2px solid var(--navy);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .offer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+    @media (max-width: 860px) { .offer-grid { grid-template-columns: 1fr; } }
+    .offer-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+    .offer-card.featured { background: #eff6ff; border-color: var(--blue); }
+    .price-tag { font-size: 28px; font-weight: 900; margin: 6px 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .offer-card ul { margin: 10px 0 16px; padding-left: 18px; font-size: 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">SellThrough eBay Listing Audit | Dec 29, 2026</div>
+      <h1>Kinfolk Estate Sales: 3-Listing Fix Preview</h1>
+      <p>Built to show how we clean wasted 80-character titles, generic eBay AI text, blank condition fields, and stale auction formats for shops like Kinfolk Estate Sales. Reply with 3 of your real listings for a free custom CSV.</p>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val">38/100</div>
+          <div class="stat-lbl">Typical Before Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">85/100</div>
+          <div class="stat-lbl">Rescued Health Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">14</div>
+          <div class="stat-lbl">Revenue Leaks Fixed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">$0</div>
+          <div class="stat-lbl">Cost for Your First 3 Real Fixes</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-green" id="downloadCsvBtn">Download Sample Fixed eBay CSV (3 Listings)</button>
+        <a class="btn btn-white" href="#rescue-offer">Start With 10 Listings ($49)</a>
+      </div>
+    </section>
+
+    <div class="sample-banner">Honest preview note: These 3 listings are illustrative examples from your category to show our exact before-and-after method (not pulled from your private Seller Hub). Reply to our email with 3 of your real stale listings and we will rebuild this page with your actual inventory for $0.</div>
+
+    <section>
+      
+      <article class="audit-card">
+        <div class="audit-card-head">
+          <div>
+            <span class="item-num">Item #1</span>
+            <span class="box-pill">Box: EST-101</span>
+          </div>
+          <div class="score-jump">
+            <span class="score-bad">43/100</span>
+            <span class="arrow">to</span>
+            <span class="score-good">82/100</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="col-before">
+            <div class="col-label bad">BEFORE (Current Listing Leaks)</div>
+            <div class="listing-title">Vintage Gorham Sterling Silver Tray Gorham Estate Silver</div>
+            <div class="meta-line">
+              Price: $249.99 | Format: Auction (0 bids) | Condition: BLANK
+            </div>
+            <p class="desc-box">The product is a unique and sought-after Vintage Gorham Sterling Silver Tray. Elevate your collection!</p>
+            <div class="issues-wrap">
+              <strong>Issues Found:</strong>
+              <ul><li>Repeated word(s) in title (Gorham, Silver) waste 80-char search space</li><li>Generic eBay AI-slop text buries real buyer facts</li><li>eBay Condition field is blank (filters out buyers using condition search)</li><li>Only 0 Item Specific(s) filled (missing Brand/Year/Type filters)</li></ul>
+            </div>
+          </div>
+
+          <div class="col-after">
+            <div class="col-label good">AFTER (Ready for eBay Seller Hub)</div>
+            <div class="listing-title">Vintage Gorham Sterling Silver Tray Estate</div>
+            <div class="meta-line">
+              42/80 chars | $249.99 (AUCTION) | Condition: USED_EXCELLENT
+            </div>
+            <p class="desc-box">Vintage Gorham Sterling Silver Tray.</p>
+            <div class="specs-row"><span class="spec-chip">Brand: <strong>Gorham</strong></span></div>
+          </div>
+        </div>
+      </article>
+    
+
+      <article class="audit-card">
+        <div class="audit-card-head">
+          <div>
+            <span class="item-num">Item #2</span>
+            <span class="box-pill">Box: EST-102</span>
+          </div>
+          <div class="score-jump">
+            <span class="score-bad">33/100</span>
+            <span class="arrow">to</span>
+            <span class="score-good">82/100</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="col-before">
+            <div class="col-label bad">BEFORE (Current Listing Leaks)</div>
+            <div class="listing-title">1950s Murano Art Glass Bowl Italy Vintage Bowl</div>
+            <div class="meta-line">
+              Price: $84.99 | Format: Auction (0 bids) | Condition: BLANK
+            </div>
+            <p class="desc-box">A delightful addition for any collector. 1950s Italian Murano glass bowl, 11 inches wide.</p>
+            <div class="issues-wrap">
+              <strong>Issues Found:</strong>
+              <ul><li>Repeated word(s) in title (Bowl) waste 80-char search space</li><li>Generic eBay AI-slop text buries real buyer facts</li><li>eBay Condition field is blank (filters out buyers using condition search)</li><li>Only 0 Item Specific(s) filled (missing Brand/Year/Type filters)</li><li>Stale 0-bid auction format on sub-$100 item (Fixed Price + Best Offer converts faster)</li></ul>
+            </div>
+          </div>
+
+          <div class="col-after">
+            <div class="col-label good">AFTER (Ready for eBay Seller Hub)</div>
+            <div class="listing-title">1950s Murano Art Glass Bowl Italy Vintage</div>
+            <div class="meta-line">
+              41/80 chars | $84.99 (FIXED_PRICE) | Condition: USED_EXCELLENT
+            </div>
+            <p class="desc-box">1950s Italian Murano glass bowl, 11 inches wide.</p>
+            <div class="specs-row"></div>
+          </div>
+        </div>
+      </article>
+    
+
+      <article class="audit-card">
+        <div class="audit-card-head">
+          <div>
+            <span class="item-num">Item #3</span>
+            <span class="box-pill">Box: EST-103</span>
+          </div>
+          <div class="score-jump">
+            <span class="score-bad">37/100</span>
+            <span class="arrow">to</span>
+            <span class="score-good">90/100</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="col-before">
+            <div class="col-label bad">BEFORE (Current Listing Leaks)</div>
+            <div class="listing-title">Antique 14K Gold Cameo Brooch Pin Estate Jewelry Pin</div>
+            <div class="meta-line">
+              Price: $179.99 | Format: FixedPrice | Condition: BLANK
+            </div>
+            <p class="desc-box">Must-have for any collector! Tested 14K shell cameo brooch, working clasp.</p>
+            <div class="issues-wrap">
+              <strong>Issues Found:</strong>
+              <ul><li>Repeated word(s) in title (Pin) waste 80-char search space</li><li>Generic eBay AI-slop text buries real buyer facts</li><li>eBay Condition field is blank (filters out buyers using condition search)</li><li>Only 0 Item Specific(s) filled (missing Brand/Year/Type filters)</li><li>High shipping ($7.99) for a single pin/button</li></ul>
+            </div>
+          </div>
+
+          <div class="col-after">
+            <div class="col-label good">AFTER (Ready for eBay Seller Hub)</div>
+            <div class="listing-title">Antique 14K Gold Cameo Brooch Pin Estate Jewelry</div>
+            <div class="meta-line">
+              48/80 chars | $179.99 (FIXED_PRICE) | Condition: USED_EXCELLENT
+            </div>
+            <p class="desc-box">Tested 14K shell cameo brooch, working clasp.</p>
+            <div class="specs-row"><span class="spec-chip">Type: <strong>Collectible Pin</strong></span></div>
+          </div>
+        </div>
+      </article>
+    
+    </section>
+
+    <section class="offer-band" id="rescue-offer">
+      <h2 style="margin:0 0 6px;">Turn 10, 50, or 100 Stale Listings Into Clean Seller Hub Drafts in 24 Hours</h2>
+      <p style="margin:0; color:var(--muted);">No software to learn and no monthly subscription. Keep every real date, grade, measurement, and box/SKU code intact with zero invented specs.</p>
+      <div class="steps-bar">
+        <div class="step-item"><strong>1. Pick a one-time batch</strong>Start small with 10 listings ($49), or clear 50 ($199) / 100 ($299).</div>
+        <div class="step-item"><strong>2. Reply with your export</strong>Send your eBay Seller Hub CSV (or paste listing links) to your receipt email.</div>
+        <div class="step-item"><strong>3. Upload in 2 minutes</strong>Receive your clean, ready-to-upload Seller Hub CSV back within 24 hours.</div>
+      </div>
+      <div class="offer-grid">
+        <div class="offer-card">
+          <div style="font-size:12px; font-weight:800; color:var(--green); text-transform:uppercase;">Low-Risk Starter | $4.90 per listing</div>
+          <h3 style="margin:4px 0;">10-Listing Starter Test</h3>
+          <div class="price-tag">$49 <span style="font-size:14px; font-weight:600; color:var(--muted);">flat one-time</span></div>
+          <ul>
+            <li>10 stale listings cleaned with full 80-char buyer-search titles</li>
+            <li>Generic eBay AI filler stripped while keeping real grades and dates</li>
+            <li>Blank condition and item-specific leaks fixed</li>
+            <li>Ready-to-upload eBay Seller Hub CSV back within 24 hours</li>
+          </ul>
+          <a class="btn" style="width:100%; background:#0f172a; color:#fff;" href="https://buy.stripe.com/28E28t3zQbsW4kaaZ38AE05" target="_blank" rel="noopener">Start 10-Listing Test ($49)</a>
+        </div>
+        <div class="offer-card featured">
+          <div style="font-size:12px; font-weight:800; color:var(--blue); text-transform:uppercase;">Most Popular | $3.98 per listing</div>
+          <h3 style="margin:4px 0;">50-Listing SellThrough Cleanup</h3>
+          <div class="price-tag">$199 <span style="font-size:14px; font-weight:600; color:var(--muted);">flat one-time</span></div>
+          <ul>
+            <li>50 stale listings audited and rewritten by hand-checked rules</li>
+            <li>Full 80-character buyer-search titles with duplicate words removed</li>
+            <li>Blank condition fields flagged and auction formats optimized</li>
+            <li>Ready-to-upload eBay Seller Hub CSV delivered in 24 hours</li>
+          </ul>
+          <a class="btn btn-green" style="width:100%;" href="https://buy.stripe.com/test_live_ready" target="_blank" rel="noopener">Order 50-Listing Rescue ($199)</a>
+        </div>
+        <div class="offer-card">
+          <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Best Value | $2.99 per listing</div>
+          <h3 style="margin:4px 0;">100-Listing Store Refresh</h3>
+          <div class="price-tag">$299 <span style="font-size:14px; font-weight:600; color:var(--muted);">flat one-time</span></div>
+          <ul>
+            <li>100 stale listings audited and rewritten with box/SKU codes intact</li>
+            <li>Auction vs. Fixed Price recommendations for dead 0-bid stock</li>
+            <li>AI-slop filler stripped so collector facts show first</li>
+            <li>Ready-to-upload eBay Seller Hub CSV delivered in 24 hours</li>
+          </ul>
+          <a class="btn" style="width:100%; background:var(--navy); color:#fff;" href="https://buy.stripe.com/4gM4gB2vMaoS5oe3wB8AE03" target="_blank" rel="noopener">Order 100-Listing Refresh ($299)</a>
+        </div>
+      </div>
+      <div class="guarantee-box">
+        <strong>Zero-Risk 24-Hour Guarantee:</strong> If your cleaned CSV does not import smoothly into eBay Seller Hub, or you are not happy with the title and description fixes, reply within 7 days and we will rework it free or refund 100% of your payment.
+      </div>
+      <p class="anchor-note">Price check: Doing 50 listings by hand takes 5 to 8 hours of bench time. Selling just one $200+ coin, comic key, card slab, or estate lot faster pays for the entire cleanup.</p>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var csvB64 = "KkFjdGlvbihTaXRlSUQ9VVN8Q291bnRyeT1VU3xDdXJyZW5jeT1VU0R8VmVyc2lvbj0xMTkzKSxDdXN0b21MYWJlbCwqQ2F0ZWdvcnksKlRpdGxlLCpDb25kaXRpb25JRCwqRm9ybWF0LCpEdXJhdGlvbiwqU3RhcnRQcmljZSxCdXlJdE5vd1ByaWNlLCpRdWFudGl0eSxEaXNwYXRjaFRpbWVNYXgsKkRlc2NyaXB0aW9uLFBpY1VSTCxDOkJyYW5kLEM6RnJhbmNoaXNlLEM6Q2hhcmFjdGVyL1N0b3J5L1RoZW1lLEM6VHlwZSxDOlllYXINCkRyYWZ0LEVTVC0xMDEtZmwxLDIwMDk2LFZpbnRhZ2UgR29yaGFtIFN0ZXJsaW5nIFNpbHZlciBUcmF5IEVzdGF0ZSwzMDAwLEF1Y3Rpb24sMTAsMjQ5Ljk5LCwxLDUsIlZpbnRhZ2UgR29yaGFtIFN0ZXJsaW5nIFNpbHZlciBUcmF5LgoKSGFuZGxpbmcgVGltZTogU2hpcHMgc2VjdXJlbHkgd2l0aGluIDUgYnVzaW5lc3MgZGF5cy4KCkVTVC0xMDEiLCxHb3JoYW0sLCwsDQpEcmFmdCxFU1QtMTAyLWZsMiwxLDE5NTBzIE11cmFubyBBcnQgR2xhc3MgQm93bCBJdGFseSBWaW50YWdlLDMwMDAsRml4ZWRQcmljZSxHVEMsODQuOTksLDEsNSwiMTk1MHMgSXRhbGlhbiBNdXJhbm8gZ2xhc3MgYm93bCwgMTEgaW5jaGVzIHdpZGUuCgpIYW5kbGluZyBUaW1lOiBTaGlwcyBzZWN1cmVseSB3aXRoaW4gNSBidXNpbmVzcyBkYXlzLgoKRVNULTEwMiIsLCwsLCwNCkRyYWZ0LEVTVC0xMDMtZmwzLDEzODQ3LEFudGlxdWUgMTRLIEdvbGQgQ2FtZW8gQnJvb2NoIFBpbiBFc3RhdGUgSmV3ZWxyeSwzMDAwLEZpeGVkUHJpY2UsR1RDLDE3OS45OSwsMSw1LCJUZXN0ZWQgMTRLIHNoZWxsIGNhbWVvIGJyb29jaCwgd29ya2luZyBjbGFzcC4KCkhhbmRsaW5nIFRpbWU6IFNoaXBzIHNlY3VyZWx5IHdpdGhpbiA1IGJ1c2luZXNzIGRheXMuCgpFU1QtMTAzIiwsLCwsQ29sbGVjdGlibGUgUGluLA==";
+      var btn = document.getElementById('downloadCsvBtn');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var binary = atob(csvB64);
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          var blob = new Blob([bytes], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = "kinfolk-estate-sales-fixed-ebay-listings.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

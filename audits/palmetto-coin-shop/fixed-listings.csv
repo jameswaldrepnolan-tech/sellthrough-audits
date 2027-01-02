@@ -1,0 +1,16 @@
+*Action(SiteID=US|Country=US|Currency=USD|Version=1193),CustomLabel,*Category,*Title,*ConditionID,*Format,*Duration,*StartPrice,BuyItNowPrice,*Quantity,DispatchTimeMax,*Description,PicURL,C:Brand,C:Franchise,C:Character/Story/Theme,C:Type,C:Year
+Draft,INV-101-tible1,13818,Vintage Ceramic Figurine Hand Painted Collectible,3000,FixedPrice,GTC,39.99,,1,5,"Vintage ceramic figurine. Pre-owned display piece with minor base wear.
+
+Handling Time: Ships securely within 5 business days.
+
+INV-101",,,,,Figurine,
+Draft,INV-102-tible2,13847,Retro Enamel Lapel Pin Collector Trade Vintage,3000,FixedPrice,GTC,18.99,,1,5,"Retro enamel lapel pin with intact clutch back.
+
+Handling Time: Ships securely within 5 business days.
+
+INV-102",,,,,Collectible Pin,
+Draft,INV-103-tible3,13844,Vintage Advertising Metal Tin Container Collector,3000,FixedPrice,GTC,27.99,,1,5,"Vintage metal storage tin with light edge patina.
+
+Handling Time: Ships securely within 5 business days.
+
+INV-103",,,,,Collectible Tin,
